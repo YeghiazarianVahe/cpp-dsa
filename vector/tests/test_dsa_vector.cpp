@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 #include "dsa_vector.hpp"
+#include <stdexcept>
 
 TEST_CASE("new vector is empty") {
     dsa::Vector v;
@@ -41,4 +42,17 @@ TEST_CASE("values survive many reallocations") {
     for (int i = 0; i < 1000; ++i) {
         REQUIRE(v[i] == i);
     }
+}
+
+TEST_CASE("at returns the element at a valid index") {
+    dsa::Vector v;
+    v.push_back(10);
+    v.push_back(20);
+    REQUIRE(v.at(0) == 10);
+    REQUIRE(v.at(1) == 20);
+}
+
+TEST_CASE("at throws out_of_range for an invalid index") {
+    dsa::Vector v;
+    REQUIRE_THROWS_AS(v.at(2), std::out_of_range);
 }

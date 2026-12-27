@@ -1,4 +1,5 @@
 #include "dsa_vector.hpp"
+#include <stdexcept>
 
     namespace dsa {
 
@@ -33,6 +34,25 @@
 
     const int& Vector::operator[](std::size_t index) const {
         return data_[index];
+    }
+
+    int& Vector::at(std::size_t index) {
+        if (index >= size_) {
+            throw std::out_of_range("Index out of range.");
+        }
+        return data_[index];
+    }
+
+    const int& Vector::at(std::size_t index) const {
+        if (index >= size_) {
+            throw std::out_of_range("Index out of range.");
+        }
+        return data_[index];
+    }
+
+    void Vector::clear() {
+        data_ = nullptr;
+        size_ = 0;
     }
 
     void Vector::grow() {
