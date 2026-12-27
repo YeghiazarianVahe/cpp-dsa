@@ -18,6 +18,12 @@ namespace dsa {
             int& operator[](std::size_t index);
             const int& operator[](std::size_t index) const;
 
+            int& at(std::size_t index);
+            const int& at(std::size_t index) const;
+
+            void clear();
+            void pop_back();
+
         private:
             int* data_;
             std::size_t size_;
