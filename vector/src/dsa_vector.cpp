@@ -9,6 +9,14 @@
         delete[] data_;
     }
 
+    Vector::Vector(const Vector& other) :
+        data_(new int[other.size_]), size_(other.size_), capacity_(other.size_){
+            for (std::size_t i = 0; i < size_; ++i) {
+                data_[i] = other.data_[i];
+            }
+    }
+
+
     std::size_t Vector::size() const {
         return size_;
     }

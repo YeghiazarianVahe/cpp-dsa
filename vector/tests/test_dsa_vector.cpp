@@ -88,3 +88,11 @@ TEST_CASE("pop_back throws on an empty vector") {
     dsa::Vector v;
     REQUIRE_THROWS_AS(v.pop_back(), std::out_of_range);
 }
+
+TEST_CASE("copy is independent of the original") {
+    dsa::Vector a;
+    a.push_back(10);
+    dsa::Vector b = a;
+    b[0] = 99;
+    REQUIRE(a[0] == 10);
+}
