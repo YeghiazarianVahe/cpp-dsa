@@ -9,6 +9,7 @@ namespace dsa {
             ~Vector();
             Vector(const Vector& other);
             Vector& operator=(const Vector& other);
+            Vector(Vector&& other) noexcept;
 
             std::size_t size() const;
             std::size_t capacity() const;

@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include "dsa_vector.hpp"
 #include <stdexcept>
+#include <utility>
 
 TEST_CASE("new vector is empty") {
     dsa::Vector v;
@@ -89,12 +90,47 @@ TEST_CASE("pop_back throws on an empty vector") {
     REQUIRE_THROWS_AS(v.pop_back(), std::out_of_range);
 }
 
+TEST_CASE("copy has the same elements") {
+    dsa::Vector a;
+    a.push_back(10);
+    a.push_back(20);
+    a.push_back(30);
+    dsa::Vector b = a;
+    REQUIRE(b.size() == 3);
+    REQUIRE(b[0] == 10);
+    REQUIRE(b[1] == 20);
+    REQUIRE(b[2] == 30);
+}
+
 TEST_CASE("copy is independent of the original") {
     dsa::Vector a;
     a.push_back(10);
     dsa::Vector b = a;
     b[0] = 99;
     REQUIRE(a[0] == 10);
+    REQUIRE(b[0] == 99);
+}
+
+TEST_CASE("copy can grow after copying") {
+    dsa::Vector a;
+    a.push_back(10);
+    a.push_back(20);
+    a.push_back(30);
+    dsa::Vector b = a;
+    b.push_back(40);
+    REQUIRE(b.size() == 4);
+    REQUIRE(b[3] == 40);
+    REQUIRE(a.size() == 3);
+}
+
+TEST_CASE("copy of an empty vector is empty") {
+    dsa::Vector a;
+    dsa::Vector b = a;
+    REQUIRE(b.empty());
+    b.push_back(5);
+    REQUIRE(b.size() == 1);
+    REQUIRE(b[0] == 5);
+    REQUIRE(a.empty());
 }
 
 TEST_CASE("assignment copies elements and stays independent") {
@@ -104,20 +140,19 @@ TEST_CASE("assignment copies elements and stays independent") {
     dsa::Vector b;
     b.push_back(1);
     b = a;
-    REQUIRE(b.size() == a.size())
-    for (std::size_t i = 0; i < a.size(); ++i) {
-        REQUIRE(a[i] == b[i]);
-    }
+    REQUIRE(b.size() == 2);
+    REQUIRE(b[0] == 10);
+    REQUIRE(b[1] == 20);
     b[0] = 99;
     REQUIRE(a[0] == 10);
 }
 
 TEST_CASE("target can grow after assignment") {
     dsa::Vector a;
-    dsa::Vector b;
     a.push_back(10);
     a.push_back(20);
     a.push_back(30);
+    dsa::Vector b;
     b = a;
     b.push_back(40);
     REQUIRE(b.size() == 4);
@@ -131,6 +166,7 @@ TEST_CASE("self-assignment keeps the vector unchanged") {
     a.push_back(2);
     a.push_back(3);
     a = a;
+    REQUIRE(a.size() == 3);
     REQUIRE(a[0] == 1);
     REQUIRE(a[1] == 2);
     REQUIRE(a[2] == 3);
@@ -140,13 +176,59 @@ TEST_CASE("assignment can be chained") {
     dsa::Vector a;
     a.push_back(1);
     a.push_back(2);
-    a.push_back(3);
     dsa::Vector b;
     dsa::Vector c;
     c = b = a;
+    REQUIRE(b.size() == 2);
+    REQUIRE(c.size() == 2);
     for (std::size_t i = 0; i < a.size(); ++i) {
         REQUIRE(b[i] == a[i]);
         REQUIRE(c[i] == a[i]);
     }
 }
 
+TEST_CASE("assigning an empty vector clears the target") {
+    dsa::Vector a;
+    dsa::Vector b;
+    b.push_back(1);
+    b.push_back(2);
+    b = a;
+    REQUIRE(b.empty());
+    b.push_back(5);
+    REQUIRE(b.size() == 1);
+    REQUIRE(b[0] == 5);
+}
+
+TEST_CASE("move does not copy the array") {
+    dsa::Vector a;
+    a.push_back(10);
+    const int* p = &a[0];
+    dsa::Vector b = std::move(a);
+    REQUIRE(&b[0] == p);
+}
+
+TEST_CASE("move transfers the elements") {
+    dsa::Vector a;
+    a.push_back(10);
+    a.push_back(20);
+    a.push_back(30);
+    dsa::Vector b = std::move(a);
+    REQUIRE(b.size() == 3);
+    REQUIRE(b.capacity() == 4);
+    REQUIRE(b[0] == 10);
+    REQUIRE(b[1] == 20);
+    REQUIRE(b[2] == 30);
+    REQUIRE(a.empty());
+    REQUIRE(a.capacity() == 0);
+}
+
+TEST_CASE("moved-from vector can be reused") {
+    dsa::Vector a;
+    a.push_back(10);
+    dsa::Vector b = std::move(a);
+    a.push_back(5);
+    REQUIRE(a.size() == 1);
+    REQUIRE(a[0] == 5);
+    REQUIRE(b.size() == 1);
+    REQUIRE(b[0] == 10);
+}
