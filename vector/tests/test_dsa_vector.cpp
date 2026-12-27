@@ -54,5 +54,37 @@ TEST_CASE("at returns the element at a valid index") {
 
 TEST_CASE("at throws out_of_range for an invalid index") {
     dsa::Vector v;
+    v.push_back(10);
+    v.push_back(20);
     REQUIRE_THROWS_AS(v.at(2), std::out_of_range);
+}
+
+TEST_CASE("clear removes elements but keeps capacity") {
+    dsa::Vector v;
+    v.push_back(10);
+    v.push_back(20);
+    v.push_back(30);
+    v.clear();
+    REQUIRE(v.size() == 0);
+    REQUIRE(v.empty() == true);
+    REQUIRE(v.capacity() == 4);
+    v.push_back(99);
+    REQUIRE(v[0] == 99);
+    REQUIRE(v.size() == 1);
+}
+
+TEST_CASE("pop_back removes the last element") {
+    dsa::Vector v;
+    v.push_back(10);
+    v.push_back(20);
+    v.push_back(30);
+    v.pop_back();
+    REQUIRE(v.size() == 2);
+    REQUIRE(v[1] == 20);
+    REQUIRE(v.capacity() == 4);
+}
+
+TEST_CASE("pop_back throws on an empty vector") {
+    dsa::Vector v;
+    REQUIRE_THROWS_AS(v.pop_back(), std::out_of_range);
 }

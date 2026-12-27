@@ -51,8 +51,14 @@
     }
 
     void Vector::clear() {
-        data_ = nullptr;
         size_ = 0;
+    }
+
+    void Vector::pop_back() {
+        if (empty()) {
+            throw std::out_of_range("Vector is empty.");
+        }
+        --size_;
     }
 
     void Vector::grow() {

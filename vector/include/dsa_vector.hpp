@@ -22,6 +22,7 @@ namespace dsa {
             const int& at(std::size_t index) const;
 
             void clear();
+            void pop_back();
 
         private:
             int* data_;
