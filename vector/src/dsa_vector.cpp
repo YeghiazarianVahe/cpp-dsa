@@ -16,6 +16,20 @@
             }
     }
 
+    Vector& Vector::operator=(const Vector& other) {
+        if (this == &other) {
+            return *this;
+        }
+        int* temp = new int[other.size_];
+        for (std::size_t i = 0; i < other.size_; ++i) {
+            temp[i] = other.data_[i];
+        }
+        delete[] data_;
+        data_ = temp;
+        size_ = other.size_;
+        capacity_ = other.size_;
+        return *this;
+    }
 
     std::size_t Vector::size() const {
         return size_;

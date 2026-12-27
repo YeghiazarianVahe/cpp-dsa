@@ -96,3 +96,57 @@ TEST_CASE("copy is independent of the original") {
     b[0] = 99;
     REQUIRE(a[0] == 10);
 }
+
+TEST_CASE("assignment copies elements and stays independent") {
+    dsa::Vector a;
+    a.push_back(10);
+    a.push_back(20);
+    dsa::Vector b;
+    b.push_back(1);
+    b = a;
+    REQUIRE(b.size() == a.size())
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        REQUIRE(a[i] == b[i]);
+    }
+    b[0] = 99;
+    REQUIRE(a[0] == 10);
+}
+
+TEST_CASE("target can grow after assignment") {
+    dsa::Vector a;
+    dsa::Vector b;
+    a.push_back(10);
+    a.push_back(20);
+    a.push_back(30);
+    b = a;
+    b.push_back(40);
+    REQUIRE(b.size() == 4);
+    REQUIRE(b[3] == 40);
+    REQUIRE(a.size() == 3);
+}
+
+TEST_CASE("self-assignment keeps the vector unchanged") {
+    dsa::Vector a;
+    a.push_back(1);
+    a.push_back(2);
+    a.push_back(3);
+    a = a;
+    REQUIRE(a[0] == 1);
+    REQUIRE(a[1] == 2);
+    REQUIRE(a[2] == 3);
+}
+
+TEST_CASE("assignment can be chained") {
+    dsa::Vector a;
+    a.push_back(1);
+    a.push_back(2);
+    a.push_back(3);
+    dsa::Vector b;
+    dsa::Vector c;
+    c = b = a;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        REQUIRE(b[i] == a[i]);
+        REQUIRE(c[i] == a[i]);
+    }
+}
+
