@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <stdexcept>
+#include <utility>
 
 namespace dsa {
 
@@ -175,12 +176,10 @@ void Vector<T>::clear() {
 template <typename T>
 void Vector<T>::grow() {
     const std::size_t new_capacity = capacity_ == 0 ? 1 : capacity_ * 2;
-
     T* temp = new T[new_capacity];
     for (std::size_t i = 0; i < size_; ++i) {
-        temp[i] = data_[i];
+        temp[i] = std::move(data_[i]);
     }
-
     delete[] data_;
     data_ = temp;
     capacity_ = new_capacity;
