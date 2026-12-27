@@ -9,6 +9,35 @@
         delete[] data_;
     }
 
+    Vector::Vector(const Vector& other) :
+        data_(new int[other.size_]), size_(other.size_), capacity_(other.size_){
+            for (std::size_t i = 0; i < size_; ++i) {
+                data_[i] = other.data_[i];
+            }
+    }
+
+    Vector& Vector::operator=(const Vector& other) {
+        if (this == &other) {
+            return *this;
+        }
+        int* temp = new int[other.size_];
+        for (std::size_t i = 0; i < other.size_; ++i) {
+            temp[i] = other.data_[i];
+        }
+        delete[] data_;
+        data_ = temp;
+        size_ = other.size_;
+        capacity_ = other.size_;
+        return *this;
+    }
+
+    Vector::Vector(Vector&& other) noexcept :
+        data_(other.data_), size_(other.size_), capacity_(other.capacity_) {
+        other.data_ = nullptr;
+        other.size_ = 0;
+        other.capacity_ = 0;
+    }
+
     std::size_t Vector::size() const {
         return size_;
     }
