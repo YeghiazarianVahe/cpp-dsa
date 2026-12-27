@@ -232,3 +232,52 @@ TEST_CASE("moved-from vector can be reused") {
     REQUIRE(b.size() == 1);
     REQUIRE(b[0] == 10);
 }
+
+TEST_CASE("move assignment transfers the elements") {
+    dsa::Vector a;
+    a.push_back(10);
+    a.push_back(20);
+    a.push_back(30);
+    dsa::Vector b;
+    b.push_back(1);
+    b = std::move(a);
+    REQUIRE(b.size() == 3);
+    REQUIRE(b.capacity() == 4);
+    REQUIRE(b[0] == 10);
+    REQUIRE(b[1] == 20);
+    REQUIRE(b[2] == 30);
+    REQUIRE(a.empty());
+    REQUIRE(a.capacity() == 0);
+}
+
+TEST_CASE("move assignment does not copy the array") {
+    dsa::Vector a;
+    a.push_back(10);
+    const int* p = &a[0];
+    dsa::Vector b;
+    b = std::move(a);
+    REQUIRE(&b[0] == p);
+}
+
+TEST_CASE("self-move keeps the vector unchanged") {
+    dsa::Vector a;
+    a.push_back(10);
+    a.push_back(20);
+    dsa::Vector& same = a;
+    a = std::move(same);
+    REQUIRE(a.size() == 2);
+    REQUIRE(a[0] == 10);
+    REQUIRE(a[1] == 20);
+}
+
+TEST_CASE("moved-from vector can be reused after move assignment") {
+    dsa::Vector a;
+    a.push_back(10);
+    dsa::Vector b;
+    b = std::move(a);
+    a.push_back(5);
+    REQUIRE(a.size() == 1);
+    REQUIRE(a[0] == 5);
+    REQUIRE(b.size() == 1);
+    REQUIRE(b[0] == 10);
+}
