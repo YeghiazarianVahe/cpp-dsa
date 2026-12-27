@@ -1,0 +1,49 @@
+#include "dsa_vector.hpp"
+
+    namespace dsa {
+
+    Vector::Vector() : data_(nullptr), size_(0), capacity_(0) {}
+
+    Vector::~Vector() {
+        delete[] data_;
+    }
+
+    std::size_t Vector::size() const {
+        return size_;
+    }
+
+    std::size_t Vector::capacity() const {
+        return capacity_;
+    }
+
+    bool Vector::empty() const {
+        return size_ == 0;
+    }
+
+    void Vector::push_back(int value) {
+        if (size_ == capacity_) {
+            grow();
+        }
+        data_[size_++] = value;
+    }
+
+    int& Vector::operator[](std::size_t index) {
+        return data_[index];
+    }
+
+    const int& Vector::operator[](std::size_t index) const {
+        return data_[index];
+    }
+
+    void Vector::grow() {
+        std::size_t new_capacity = capacity_ == 0 ? 1 : capacity_ * 2;
+        int* temp = new int[new_capacity];
+        for(std::size_t i = 0; i < size_; ++i) {
+            temp[i] = data_[i];
+        }
+        delete[] data_;
+        data_ = temp;
+        capacity_ = new_capacity;
+    }
+
+} // namespace dsa
