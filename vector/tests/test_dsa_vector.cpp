@@ -1,0 +1,44 @@
+#include <catch2/catch_test_macros.hpp>
+#include "dsa_vector.hpp"
+
+TEST_CASE("new vector is empty") {
+    dsa::Vector v;
+    REQUIRE(v.size() == 0);
+    REQUIRE(v.capacity() == 0);
+    REQUIRE(v.empty() == true);
+}
+
+TEST_CASE("push_back keeps values in order") {
+    dsa::Vector v;
+    v.push_back(10);
+    v.push_back(20);
+    v.push_back(30);
+    REQUIRE(v.size() == 3);
+    REQUIRE(v[0] == 10);
+    REQUIRE(v[1] == 20);
+    REQUIRE(v[2] == 30);
+}
+
+TEST_CASE("capacity doubles when full") {
+    dsa::Vector v;
+    v.push_back(1);
+    REQUIRE(v.capacity() == 1);
+    v.push_back(2);
+    REQUIRE(v.capacity() == 2);
+    v.push_back(3);
+    REQUIRE(v.capacity() == 4);
+    v.push_back(2);
+    REQUIRE(v.capacity() == 4);
+    v.push_back(2);
+    REQUIRE(v.capacity() == 8);
+}
+
+TEST_CASE("values survive many reallocations") {
+    dsa::Vector v;
+    for (int i = 0; i < 1000; ++i) {
+        v.push_back(i);
+    }
+    for (int i = 0; i < 1000; ++i) {
+        REQUIRE(v[i] == i);
+    }
+}
