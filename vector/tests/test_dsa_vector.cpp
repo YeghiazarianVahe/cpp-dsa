@@ -6,6 +6,7 @@
 #include <initializer_list>
 #include <stdexcept>
 #include <utility>
+#include <string>
 
 namespace {
 
@@ -262,4 +263,12 @@ TEST_CASE("moved-from vector can be reused after move assignment", "[vector][mov
     REQUIRE(a[0] == 5);
     REQUIRE(b.size() == 1);
     REQUIRE(b[0] == 10);
+}
+
+TEST_CASE("push_back moves an rvalue", "[vector][move]") {
+    std::string s = "a long string that does not fit into the small buffer";
+    const char* p = s.data();
+    dsa::Vector<std::string> v;
+    v.push_back(std::move(s));
+    REQUIRE(v[0].data() == p);
 }

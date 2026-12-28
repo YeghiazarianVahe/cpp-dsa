@@ -33,6 +33,7 @@ public:
 
     // Modifiers
     void push_back(const T& value);             // Amortized O(1)
+    void push_back(T&& value);                  // O(1) if no reallocation, otherwise amortized O(1)
     void pop_back();                            // O(1), throws std::out_of_range if empty
     void clear();                               // O(1), keeps the capacity
 
@@ -155,9 +156,23 @@ const T& Vector<T>::at(std::size_t index) const {
 template <typename T>
 void Vector<T>::push_back(const T& value) {
     if (size_ == capacity_) {
+        T copy = value;                    // save it while the old array is alive
         grow();
+        data_[size_++] = std::move(copy);
+        return;
     }
     data_[size_++] = value;
+}
+
+template <typename T>
+void Vector<T>::push_back(T&& value) {
+    if (size_ == capacity_) {
+        T tmp = std::move(value);                    // save it while the old array is alive
+        grow();
+        data_[size_++] = std::move(tmp);
+        return;
+    }
+    data_[size_++] = std::move(value);
 }
 
 template <typename T>
