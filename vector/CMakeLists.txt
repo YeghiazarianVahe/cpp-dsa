@@ -1,5 +1,4 @@
 add_executable(vector_tests
-  src/dsa_vector.cpp
   tests/test_dsa_vector.cpp
 )
 target_include_directories(vector_tests PRIVATE include)
