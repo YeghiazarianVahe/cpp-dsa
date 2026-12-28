@@ -272,3 +272,36 @@ TEST_CASE("push_back moves an rvalue", "[vector][move]") {
     v.push_back(std::move(s));
     REQUIRE(v[0].data() == p);
 }
+
+TEST_CASE("push_back of its own element on a full vector keeps both values",
+          "[vector][modifiers]") {
+    dsa::Vector<std::string> v;
+    std::string expected = "a long string that does not fit into the small buffer";
+    v.push_back(expected);
+    REQUIRE(v.size() == v.capacity());
+    v.push_back(v[0]);
+    REQUIRE(v.size() == 2);
+    REQUIRE(v[0] == expected);
+    REQUIRE(v[1] == expected);
+}
+
+TEST_CASE("push_back of a moved own element on a full vector keeps its value") {
+    dsa::Vector<std::string> v;
+    std::string expected = "a long string that does not fit into the small buffer";
+    v.push_back(expected);
+    REQUIRE(v.size() == v.capacity());
+    v.push_back(std::move(v[0]));
+    REQUIRE(v.size() == 2);
+    REQUIRE(v[1] == expected);
+}
+
+TEST_CASE("growth moves existing elements instead of copying them", "[vector][modifiers]") {
+    dsa::Vector<std::string> v;
+    std::string s = "a long string that does not fit into the small buffer";
+    const char* p = s.data();
+    v.push_back(std::move(s));
+    REQUIRE(v[0].data() == p);
+    REQUIRE(v.size() == v.capacity());
+    v.push_back("another long string that does not fit into the small buffer");
+    REQUIRE(v[0].data() == p);
+}
