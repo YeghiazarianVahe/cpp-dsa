@@ -24,6 +24,7 @@ public:
     std::size_t size() const;                   // O(1)
     std::size_t capacity() const;               // O(1)
     bool empty() const;                         // O(1)
+    void reserve(std::size_t new_capacity);     // O(n), keeps the elements, may increase capacity
 
     // Element access
     T& operator[](std::size_t index);           // O(1), no bounds check
@@ -123,6 +124,20 @@ bool Vector<T>::empty() const {
     return size_ == 0;
 }
 
+template <typename T>
+void Vector<T>::reserve(std::size_t new_capacity) {
+    if (new_capacity <= capacity_) {
+        return;
+    }
+    T* temp = new T[new_capacity];
+    for (std::size_t i = 0; i < size_; ++i) {
+        temp[i] = std::move(data_[i]);
+    }
+    delete[] data_;
+    data_ = temp;
+    capacity_ = new_capacity;
+}
+
 // ----- Element access -----
 
 template <typename T>
@@ -190,14 +205,7 @@ void Vector<T>::clear() {
 
 template <typename T>
 void Vector<T>::grow() {
-    const std::size_t new_capacity = capacity_ == 0 ? 1 : capacity_ * 2;
-    T* temp = new T[new_capacity];
-    for (std::size_t i = 0; i < size_; ++i) {
-        temp[i] = std::move(data_[i]);
-    }
-    delete[] data_;
-    data_ = temp;
-    capacity_ = new_capacity;
+    reserve(capacity_ == 0 ? 1 : capacity_ * 2);
 }
 
 }  // namespace dsa

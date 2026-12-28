@@ -285,7 +285,7 @@ TEST_CASE("push_back of its own element on a full vector keeps both values",
     REQUIRE(v[1] == expected);
 }
 
-TEST_CASE("push_back of a moved own element on a full vector keeps its value") {
+TEST_CASE("push_back of a moved own element on a full vector keeps its value", "[vector][move]") {
     dsa::Vector<std::string> v;
     std::string expected = "a long string that does not fit into the small buffer";
     v.push_back(expected);
@@ -304,4 +304,24 @@ TEST_CASE("growth moves existing elements instead of copying them", "[vector][mo
     REQUIRE(v.size() == v.capacity());
     v.push_back("another long string that does not fit into the small buffer");
     REQUIRE(v[0].data() == p);
+}
+
+
+TEST_CASE("reserve increases capacity without changing size", "[vector][capacity]") {
+    dsa::Vector<int> v;
+    v.push_back(10);
+    v.push_back(20);
+    v.reserve(10);
+    REQUIRE(v.size() == 2);
+    REQUIRE(v.capacity() == 10);
+    REQUIRE(v[0] == 10);
+    REQUIRE(v[1] == 20);
+}
+
+TEST_CASE("reserve does not decrease capacity", "[vector][capacity]") {
+    dsa::Vector<int> v;
+    v.reserve(5);
+    REQUIRE(v.capacity() == 5);
+    v.reserve(3);
+    REQUIRE(v.capacity() == 5);
 }
